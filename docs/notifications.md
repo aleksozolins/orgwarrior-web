@@ -16,8 +16,8 @@ List the tabs that should show a count in your config, then restart
 orgwarrior-web:
 
 ```toml
-[web]
-counts = ["inbox"]   # tab labels, from [web.tabs] or the default tabs
+counts = ["inbox"]   # tab labels, from [tabs] or the default tabs;
+                     # this goes above every [table] in the file
 ```
 
 A tab you saved from the page gets one from its own sheet: long-press the

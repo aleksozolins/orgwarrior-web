@@ -14,11 +14,11 @@ where the page needs the key more. Here's what an org user should know:
 | `J` `K` `H` `L` | clock goto, show or hide habits, holidays, recenter | move the subtree | org's agenda can't move subtrees. `M-↓` `M-↑` work too, as in org. |
 | `e` `E` | effort, entry text | edit the text, effort | editing is the one you'll use more |
 
-To change them, add `[web.keys]` to the config: a preset first, then any
+To change them, add `[keys]` to the config: a preset first, then any
 keys of your own on top of it.
 
 ```toml
-[web.keys]
+[keys]
 preset = "evil"            # evil-collection's agenda keys (see below)
 kill = "C-d"               # one key
 note = ["z", "C-c C-z"]    # several
@@ -81,7 +81,7 @@ back to org's own key, or no key at all:
   forward (vim's jump list), since evil-collection's `[[` `]]` jump
   between blocks.
 
-Under evil, these have no key, so give them one in `[web.keys]` if you
+Under evil, these have no key, so give them one in `[keys]` if you
 want them: `history` (`Z` starts `Z Z`), `move` (`v` starts `v d`, `v
 w`…), `clock-in-at` and `clock-out-at` (`I` and `O` act right away, and
 the toast's Adjust sets the time), `clock-report` (`R` is rename, and
@@ -96,7 +96,7 @@ and `[[` `]]` (between blocks).
 
 ### Every action
 
-<!-- keys: python -m orgwarrior_web.keymap prints this table -->
+<!-- keys: python -m orgwarrior.keymap prints this table -->
 | action | org (default) | evil | what it does |
 |---|---|---|---|
 | `down` | `j`, `n`, `<down>` | `j`, `g j`, `C-j`, `<down>` | go to the next row (side by side, it opens beside the list) |

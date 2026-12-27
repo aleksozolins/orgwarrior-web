@@ -21,9 +21,10 @@ file, never committed, holds the maintainer's deployment and to-do.
   connection at a time: Safari opens connections ahead and leaves them
   idle, and each held every other request for the 30 s timeout.
 - **Files**: `server.py`, `auth.py` (tokens), `feed.py`, `sanitize.py`,
-  `keymap.py`, `setup.py` (`cert`, `service`), `notify.py` (ntfy),
-  `jsonfile.py` (tokens.json, tabs.json, notify.json: reread when changed,
-  written atomically). The page in `static/`, plain scripts sharing one
+  `setup.py` (`cert`, `service`), `notify.py` (ntfy),
+  its state files through `orgwarrior.jsonfile`. Tabs, keys and the
+  agenda's prefix format are `orgwarrior.frontend`'s, shared with the
+  terminal app. The page in `static/`, plain scripts sharing one
   scope, no build step, loaded in this order: `app.js` (API, routes,
   history, the list), `prefs.js`, `sheets.js` (`ask`, `toast`, pickers),
   `actions.js` (the flows on IDs, menu, marks, moves, clocking),
@@ -36,7 +37,7 @@ file, never committed, holds the maintainer's deployment and to-do.
   twice). Desktop matters where Emacs isn't (a work machine).
 
 ## What org draws
-- **Org lays out the fields**: the server's `prefix_format`
+- **Org lays out the fields**: `frontend.PREFIX`,
   `%c\x1f%t\x1f%s\x1f` makes each line category, time, label, heading.
   Separators but no ID: a diary line, not tappable. Colors are the
   engine's spans and `[colors]` (`sgrStyle`).
@@ -121,7 +122,7 @@ file, never committed, holds the maintainer's deployment and to-do.
   went; read again after each send and whenever they come back (an
   installed iOS app has no pull to refresh). Not chosen: per-task
   permissions; a feed of hers.
-- **Tabs**: `[web.tabs]`, else today, week, all and `[views]`, then tabs
+- **Tabs**: `[tabs]`, else today, week, all and `[views]`, then tabs
   saved from the page (for someone who edits no files) in
   `tabs.json` beside tokens.json, for every device of the instance; never
   written into config.toml (often in git, a dotfiles manager would undo it, and the
@@ -149,7 +150,7 @@ file, never committed, holds the maintainer's deployment and to-do.
   (an SMTP setup per user).
 - `[web] name`: the capture page's wording, the tab title and the
   installed app's name (`ow · Sam`), so two instances on one phone tell
-  apart. `[web.tabs]`, `[web] counts`, `[web.keys]`, `[web.calendar]`, `[web.notify]` checked at startup:
+  apart. `[tabs]`, `counts`, `[keys]`, `[web.calendar]`, `[web.notify]` checked at startup:
   a typo stops the server, not the page.
 - **Calendar feed** (`feed.py`, the engine's `calendar` op; feed.py only
   writes text): open tasks and events, none from a read-only file (another
@@ -354,8 +355,8 @@ file, never committed, holds the maintainer's deployment and to-do.
   cursor's row isn't (a child walked into from an outline, a link), the
   open one: a `C-k` once killed the parent under the cursor, its subtree
   and all. Kill's question focuses Cancel: Enter alone never deletes.
-- **Keys of one's own**: `keymap.py`'s table of actions, org agenda's
-  keys the defaults; `[web.keys]` a `preset`, then one's own over it, each
+- **Keys of one's own**: `orgwarrior.keymap`'s table of actions, org agenda's
+  keys the defaults; `[keys]` a `preset`, then one's own over it, each
   layer taking its keys (and the starts of its sequences) from the ones
   under it. Checked at startup, sent as `/api/views`' `keymap`; the page
   dispatches on the action (`keyAction`) and draws every hint, the card's
@@ -432,7 +433,8 @@ file, never committed, holds the maintainer's deployment and to-do.
   file.
 
 ### Look
-- Themes: CSS variables per theme, `--c0..--c15` the ANSI colors
+- Themes: CSS variables per theme (the same colors as `orgwarrior.themes`,
+  a test compares them), `--c0..--c15` the ANSI colors
   `[colors]` names; Modus Tinted by default, following the device (on
   Auto it sets no `data-theme`, so the first paint is right). Kept per
   device in localStorage as `family:mode`.
@@ -441,7 +443,7 @@ file, never committed, holds the maintainer's deployment and to-do.
   way); a step it offers is a button of its own, `RET` its hint.
 - The header's brand is as big as fits beside five tabs on a 412 px
   phone (a browser test checks). `[hidden]` always wins in the CSS.
-- **Counts** (`[web] counts`, a saved tab's `count`): the distinct IDs
+- **Counts** (`counts`, a saved tab's `count`): the distinct IDs
   its view lists, `/api/counts`, after every draw and every 2 minutes
   while visible; `data-count` drawn by `::before` (the key hint is `::after`), ordered between label and hint, since a tab's text is
   its label everywhere. Their sum is the app's badge (`setAppBadge`); an

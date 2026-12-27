@@ -15,7 +15,8 @@ import pytest
 
 from orgwarrior.api import Orgwarrior, OrgwarriorError
 from orgwarrior.config import Config
-from orgwarrior_web.server import PREFIX, SavedTabs, make_server
+from orgwarrior.frontend import PREFIX, SavedTabs
+from orgwarrior_web.server import make_server
 
 
 class StubOrgwarrior:
@@ -209,7 +210,7 @@ def test_api(web):
     with urllib.request.urlopen(f"{base}/api/tags") as r:
         assert len(r.headers["X-Page-Version"]) == 12
     assert status == 200 and info["default"] == "today" and info["views"] == ["inbox"]
-    # No [web.tabs]: orgwarrior's views.
+    # No [tabs]: orgwarrior's views.
     assert info["tabs"][-1] == {"label": "inbox", "query": "inbox"}
     assert info["colors"]["todo"] and info["keywords"] == ["TODO", "DONE"] and info["done"] == ["DONE"]
     status, _, body = get(f"{base}/api/view?q=wait%20%2B%40phone")
@@ -220,15 +221,13 @@ def test_api(web):
     assert json.loads(body) == {"error": "Not a view, ID or date: fridge"}
 
 
-def test_tab_row():
-    from orgwarrior_web.server import tab_row
-    ow = StubOrgwarrior()
-    ow.config.web = {"tabs": {"today": "today", "home": " +@home "}}
-    assert tab_row(ow) == [{"label": "today", "query": "today"}, {"label": "home", "query": "+@home"}]
-    for bad in ({"tabs": {}}, {"tabs": {"x": 1}}, {"tabs": {"x": " "}}, {"tabs": ["today"]}, {"pills": {}}):
-        ow.config.web = bad
+def test_config_mistakes_stop_the_server():
+    for bad in ({"web": {"pills": {}}}, {"tabs": {}}, {"web": {"tabs": {"x": 1}}}, {"keys": {"kil": "x"}}, {"counts": ["nope"]}):
+        ow = StubOrgwarrior()
+        for name, value in bad.items():
+            setattr(ow.config, name, value)
         with pytest.raises(OrgwarriorError):
-            tab_row(ow)
+            make_server("127.0.0.1", 0, ow)
 
 
 def test_static(web):
@@ -654,17 +653,8 @@ def test_clock(web):
 
 
 def test_keymap(web):
-    """The page's keys in /api/views; [web.keys] checked at startup."""
-    from orgwarrior.config import ConfigError
-    from orgwarrior_web.server import key_table
-    base, ow = web
+    """The page's keys in /api/views."""
+    base, _ = web
     table = json.loads(get(f"{base}/api/views")[2])["keymap"]
     assert table["preset"] is None and {"name": "kill", "group": "The task", "what": "delete it (asks first)",
                                         "keys": ["C-k"], "org": ["C-k"]} in table["actions"]
-    ow = StubOrgwarrior()
-    ow.config.web = {"keys": {"preset": "evil", "kill": "C-d"}}
-    assert {a["name"]: a["keys"] for a in key_table(ow)["actions"]}["kill"] == ["C-d"]
-    for bad in ({"kil": "x"}, {"kill": "C-w"}, "evil"):
-        ow.config.web = {"keys": bad}
-        with pytest.raises(ConfigError):
-            key_table(ow)

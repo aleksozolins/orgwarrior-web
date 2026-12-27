@@ -12,7 +12,7 @@ import secrets
 import sys
 from pathlib import Path
 
-from orgwarrior_web.jsonfile import JsonFile
+from orgwarrior.jsonfile import JsonFile
 
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,39}")
 

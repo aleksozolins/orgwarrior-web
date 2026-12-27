@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 (2026-12-27)
+
+Needs orgwarrior 0.6.0.
+
+- `[web.tabs]`, `[web] counts` and `[web.keys]` are now `[tabs]`, `counts`
+  and `[keys]`, shared with orgwarrior's other front ends. The old names
+  still work.
+
 ## 0.6.0 (2026-12-26)
 
 - **States are pills**: TODO, NEXT and the rest each sit in a pill of their

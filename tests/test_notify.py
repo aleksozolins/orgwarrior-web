@@ -153,17 +153,6 @@ def test_routes(tmp_path, monkeypatch, capsys):
         assert (tmp_path / "notify.json").stat().st_mode & 0o777 == 0o600
 
 
-def test_counts():
-    from orgwarrior_web.server import tab_row
-    ow = StubOrgwarrior()
-    ow.config.web = {"tabs": {"today": "today", "inbox": "inbox", "projects": "projects.org"}, "counts": ["inbox"]}
-    assert [t.get("count", False) for t in tab_row(ow)] == [False, True, False]
-    for bad in (["nope"], ["projects"], "inbox"):
-        ow.config.web["counts"] = bad
-        with pytest.raises(OrgwarriorError):
-            tab_row(ow)
-
-
 def test_counts_route(monkeypatch):
     ow = StubOrgwarrior()
     ow.config.web = {"tabs": {"today": "today", "inbox": "inbox"}, "counts": ["inbox"]}

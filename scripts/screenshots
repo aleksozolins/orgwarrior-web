@@ -52,7 +52,7 @@ WAIT = "bold magenta"
 [web]
 name = "Sam"
 
-[web.tabs]
+[tabs]
 today = "today"
 week = "week"
 next = "next"

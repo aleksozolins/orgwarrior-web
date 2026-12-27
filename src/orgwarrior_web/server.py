@@ -1,7 +1,6 @@
 """The HTTP side: a few JSON routes over orgwarrior.api, and the static page."""
 
 import argparse
-import dataclasses
 import datetime
 import hashlib
 import ipaddress
@@ -21,16 +20,12 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from orgwarrior import cli
 from orgwarrior import help as helpmod
 from orgwarrior.api import Orgwarrior, OrgwarriorError
-from orgwarrior.config import ConfigError
+from orgwarrior.config import Config, ConfigError
+from orgwarrior.frontend import SavedTabs, key_table, saved_tabs_path, shaped, tab_row
 
-from orgwarrior_web import feed, keymap, notify, setup
+from orgwarrior_web import feed, notify, setup
 from orgwarrior_web.auth import Tokens, default_path, token_main
-from orgwarrior_web.jsonfile import JsonFile
 from orgwarrior_web.sanitize import sanitize
-
-# Org fills in the fields the page lays out itself: category, time of day,
-# the "Scheduled:"-style label, then the heading.  \x1f never occurs in org text.
-PREFIX = "%c\x1f%t\x1f%s\x1f"
 
 STATIC = files("orgwarrior_web") / "static"
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -55,14 +50,6 @@ COOKIE = "orgwarrior_key"
 COOKIE_AGE = 400 * 24 * 3600
 
 
-def web_orgwarrior(ow: Orgwarrior) -> Orgwarrior:
-    """OW, with the agenda shaped for the page instead of a terminal.  The
-    time grid is on for its now line; the page drops the empty hours."""
-    ow.config = dataclasses.replace(ow.config, prefix_format=PREFIX, tags="inline",
-                                    time_grid=True)
-    return ow
-
-
 def instance_name(ow: Orgwarrior) -> str | None:
     """[web] name: whose list this is ("Sam"), so someone adding to it
     (an add token) knows, and two installed apps tell apart."""
@@ -72,112 +59,10 @@ def instance_name(ow: Orgwarrior) -> str | None:
     return name.strip() if name else None
 
 
-def key_table(ow: Orgwarrior) -> dict:
-    """[web.keys] (a preset, and keys of one's own) over org agenda's: the
-    page's keys, checked here so a mistake stops the server, not a key."""
-    keys = ow.config.web.get("keys", {})
-    if not isinstance(keys, dict):
-        raise ConfigError('[web.keys] has to be a table, like preset = "evil" or kill = "d d"')
-    try:
-        return keymap.resolve(keys)
-    except keymap.KeysError as e:
-        raise ConfigError(str(e)) from None
-
-
-def is_file_query(query: str) -> bool:
-    """A file's outline (projects.org, projects.org::ID), not an agenda view."""
-    return bool(re.fullmatch(r"\S+\.org(::\S+)?", query.strip()))
-
-
-def tab_row(ow: Orgwarrior) -> list[dict]:
-    """The page's tabs, [{"label", "query", "count"}]: [web.tabs] in the
-    config (label = anything the query box takes, in order), else
-    orgwarrior's views; count, from [web] counts, whether the tab shows how
-    many tasks it lists.  Checked at startup, so a typo stops the server,
-    not the page."""
-    web = ow.config.web
-    if unknown := set(web) - {"tabs", "calendar", "name", "keys", "counts", "notify"}:
+def check_web(config: Config) -> None:
+    """[web]'s own names: a typo stops the server, not the page."""
+    if unknown := set(config.web) - {"tabs", "calendar", "name", "keys", "counts", "notify"}:
         raise ConfigError(f"[web] has no key {sorted(unknown)[0]!r}")
-    if "tabs" not in web:
-        row = [{"label": v, "query": v} for v in ow.views()]
-    else:
-        tabs = web["tabs"]
-        if not isinstance(tabs, dict) or not tabs or not all(
-                isinstance(q, str) and q.strip() for q in tabs.values()):
-            raise ConfigError('[web.tabs] has to map tab labels to queries, like next = "next"')
-        row = [{"label": label, "query": query.strip()} for label, query in tabs.items()]
-    counts = web.get("counts", [])
-    if not isinstance(counts, list) or not all(isinstance(c, str) for c in counts):
-        raise ConfigError('[web] counts has to be a list of tab labels, like counts = ["inbox"]')
-    by_label = {t["label"]: t for t in row}
-    for label in counts:
-        if label not in by_label:
-            raise ConfigError(f"[web] counts has {label!r}, which isn't one of the tabs")
-        if is_file_query(by_label[label]["query"]):
-            raise ConfigError(f"[web] counts has {label!r}, a file's outline: counts are for agenda views")
-        by_label[label]["count"] = True
-    return row
-
-
-class SavedTabs:
-    """Tabs saved from the page, [{"label", "query"}], after the config's:
-    kept in the instance's state directory beside tokens.json, so every device
-    of the instance has them (for someone who edits no files), reread when it
-    changes.  Not written into config.toml: it's often in a dotfiles repo,
-    whose manager would undo it, and the stdlib reads TOML but can't write it.  PATH None: kept
-    in memory only (tests)."""
-
-    def __init__(self, path: Path | None = None):
-        self.file, self._tabs = path and JsonFile(path, list), []
-
-    def load(self) -> list[dict]:
-        return self.file.load() if self.file else self._tabs
-
-    def change(self, op: str, label: str, config: list[dict], query: str | None = None,
-               to: str | None = None, step: int = 0, count: bool = False) -> list[dict]:
-        """Add (LABEL, QUERY), rename (LABEL to TO), move (LABEL by STEP),
-        count (show how many tasks it lists, or not) or remove a saved tab;
-        CONFIG's tabs are the config's, not changed here."""
-        tabs = [dict(t) for t in self.load()]
-        taken = {t["label"] for t in config} | {t["label"] for t in tabs}
-        label, to = (label or "").strip(), (to or "").strip()
-        at = next((i for i, t in enumerate(tabs) if t["label"] == label), None)
-        if op == "add":
-            query = (query or "").strip()
-            if not label:
-                raise OrgwarriorError("A tab needs a label")
-            if label in taken:
-                raise OrgwarriorError(f"There's a tab {label!r} already")
-            if not query:
-                raise OrgwarriorError("A tab needs a query")
-            tabs.append({"label": label, "query": query})
-        elif at is None:
-            if label in {t["label"] for t in config}:
-                raise OrgwarriorError(f"{label!r} comes from config.toml, so change it there")
-            raise OrgwarriorError(f"There's no saved tab {label!r}")
-        elif op == "rename":
-            if not to:
-                raise OrgwarriorError("A tab needs a label")
-            if to != label and to in taken:
-                raise OrgwarriorError(f"There's a tab {to!r} already")
-            tabs[at]["label"] = to
-        elif op == "move":
-            j = at + (1 if step > 0 else -1)
-            if 0 <= j < len(tabs):
-                tabs[at], tabs[j] = tabs[j], tabs[at]
-        elif op == "remove":
-            del tabs[at]
-        elif op == "count":
-            if is_file_query(tabs[at]["query"]):
-                raise OrgwarriorError("A count is for an agenda view, not a file's outline")
-            tabs[at]["count"] = bool(count)
-        else:
-            raise OrgwarriorError(f"{op!r} isn't a change to a tab")
-        if self.file:
-            self.file.save(tabs)
-        else:
-            self._tabs = tabs
-        return tabs
 
 
 def url_path(path: str) -> str:
@@ -198,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
     saved_tabs: "SavedTabs"
     calendar: dict  # [web.calendar], checked
     name: str | None  # [web] name
-    keys: dict  # keymap.resolve's, [web.keys] over the defaults
+    keys: dict  # keymap.resolve's, [keys] over the defaults
     notify: dict  # [web.notify], checked
     subscriptions: notify.Subscriptions
     tokens: Tokens | None  # None: no sign-in at all
@@ -716,12 +601,13 @@ def make_server(host: str, port: int, ow: Orgwarrior, cert: str | None = None,
     """With TOKENS, the API wants a signed-in device; only on loopback, and
     until the first token is made (revoking them all doesn't reopen it), is
     it open."""
+    check_web(ow.config)
     loopback = is_loopback(host)
     if tokens is not None and not loopback and not tokens.load():
         raise OrgwarriorError(f"no device can sign in yet. Off this machine ({host}) a token is "
                               "needed first: orgwarrior-web token add NAME")
     handler = type("BoundHandler", (Handler,), {
-        "ow": web_orgwarrior(ow), "tabs": tab_row(ow), "tokens": tokens,
+        "ow": shaped(ow), "tabs": tab_row(ow), "tokens": tokens,
         "saved_tabs": saved_tabs or SavedTabs(),
         "calendar": feed.options(ow.config.web.get("calendar", {})), "name": instance_name(ow),
         "keys": key_table(ow), "notify": notify.options(ow.config.web.get("notify", {})),
@@ -774,7 +660,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         state = default_path().parent
         server = make_server(args.host, args.port, Orgwarrior(socket=args.socket),
-                             args.cert, args.key, Tokens(), SavedTabs(state / "tabs.json"),
+                             args.cert, args.key, Tokens(), SavedTabs(saved_tabs_path()),
                              notify.Subscriptions(state / "notify.json"))
     except (OrgwarriorError, OSError, ValueError) as e:  # ssl.SSLError is an OSError
         print(f"orgwarrior-web: {e}", file=sys.stderr)

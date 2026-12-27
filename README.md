@@ -171,26 +171,28 @@ commands update together.
 orgwarrior-web reads orgwarrior's config file
 (`~/.config/orgwarrior/config.toml`, see
 [orgwarrior's keys](https://github.com/aleksozolins/orgwarrior#configuration))
-when it starts, so your views and colors carry over. It adds a `[web]`
-table of its own. Restart it after changing the file. If there's a
-mistake in `[web]`, it won't start, and the message says where the
-problem is.
+when it starts, so your views and colors carry over. These are the ones
+it uses; `[web]` is its own table. Restart it after changing the file. If
+there's a mistake in one, it won't start, and the message says where the
+problem is. (`[tabs]`, `counts` and `[keys]` used to be under `[web]`,
+which still works.)
 
 | key | what it does |
 |---|---|
 | `[web] name` | whose list this is. It's used in the tab title, the installed app's name (`ow · Sam`), and the page someone sharing your list sees. |
-| `[web.tabs]` | the tabs, in order, as `label = "query"` (anything the box takes). The default is today, week, all, then your `[views]`. |
-| `[web] counts` | the tabs that show how many tasks they list, by label: `counts = ["inbox"]`. See [Counts and notifications](#counts-and-notifications). |
+| `[tabs]` | the tabs, in order, as `label = "query"` (anything the box takes). The default is today, week, all, then your `[views]`. |
+| `counts` | the tabs that show how many tasks they list, by label: `counts = ["inbox"]`. See [Counts and notifications](#counts-and-notifications). |
 | `[web.notify]` | `states`: TODO keywords besides the done ones whose change tells the person who sent the task (`states = ["WAIT"]`). |
-| `[web.keys]` | a `preset` (`"evil"`) and keys of your own. See [Keys of your own](#keys-of-your-own). |
+| `[keys]` | a `preset` (`"evil"`) and keys of your own. See [Keys of your own](#keys-of-your-own). |
 | `[web.calendar]` | options for the calendar feed. See [Calendar feed](#calendar-feed). |
 
 ```toml
+counts = ["inbox"]        # the inbox tab shows how many tasks it lists
+                          # (above every [table] in the file)
 [web]
 name = "Sam"
-counts = ["inbox"]        # the inbox tab shows how many tasks it lists
 
-[web.tabs]
+[tabs]
 today = "today"
 next  = "next"            # a TODO keyword
 home  = "+@home"          # a tag search
@@ -268,7 +270,7 @@ something, and they hear when you mark it done
 
 ## Counts and notifications
 
-A tab can show how many tasks it lists (`[web] counts`, or a saved tab's
+A tab can show how many tasks it lists (`counts`, or a saved tab's
 own sheet), and the installed app shows the total on its icon where the
 platform allows it. Notifications go through [ntfy](https://ntfy.sh), a
 free app for Android and iPhone: you set up a topic under ⚙ →
@@ -339,7 +341,7 @@ to move). You can change any of them, or use
 keys, in the config:
 
 ```toml
-[web.keys]
+[keys]
 preset = "evil"            # evil-collection's agenda keys
 kill = "C-d"               # keys as Emacs writes them; sequences too: "d d"
 archive = []               # no key

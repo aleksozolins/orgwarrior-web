@@ -196,7 +196,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { box-shadow: 
 .keys { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 8px; }
 .keys dt { font: 14px ui-monospace, "JetBrains Mono", monospace; color: var(--accent); }
 .keys dd { margin: 0; }
-/* ?'s groups; · marks a key that isn't org's (the preset's, [web.keys]'). */
+/* ?'s groups; · marks a key that isn't org's (the preset's, [keys]'). */
 .keys-group { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase;
   letter-spacing: .04em; margin-top: 10px; }
 .keys-group:first-child { margin-top: 0; }

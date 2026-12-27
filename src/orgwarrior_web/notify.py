@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from orgwarrior.config import ConfigError
 
-from orgwarrior_web.jsonfile import JsonFile
+from orgwarrior.jsonfile import JsonFile
 
 INTERVAL = 60
 # An arrival older than this is a task coming back (unarchived, a file

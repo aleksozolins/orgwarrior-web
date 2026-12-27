@@ -20,7 +20,8 @@ from orgwarrior.api import Orgwarrior
 from orgwarrior.config import Config
 from orgwarrior_web.auth import Tokens
 from orgwarrior_web.notify import Subscriptions, Watcher
-from orgwarrior_web.server import SavedTabs, make_server
+from orgwarrior.frontend import SavedTabs
+from orgwarrior_web.server import make_server
 
 BROWSER = Path(os.environ.get("ORGWARRIOR_WEB_BROWSER")
                or Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "orgwarrior-web/browser")

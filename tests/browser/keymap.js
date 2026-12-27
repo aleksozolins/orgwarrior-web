@@ -1,4 +1,4 @@
-// Keys rebound: this section's servers run with [web.keys] preset = "evil"
+// Keys rebound: this section's servers run with [keys] preset = "evil"
 // (evil-collection's agenda keys) and move = "g m" (test_browser.py).
 // Single keys where org's differ (s D T p r d), sequences (g j, g r), the
 // corner showing one under way, a key that goes nowhere; the hints, ? and

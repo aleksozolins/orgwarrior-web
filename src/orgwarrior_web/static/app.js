@@ -165,7 +165,7 @@ function painted(text, spans, from = 0, to = text.length, {links = [], box = nul
   return out + esc(text.slice(pos, to));
 }
 
-// An agenda item is "category\x1ftime\x1flabel\x1fheading" (server.PREFIX).  Without
+// An agenda item is "category\x1ftime\x1flabel\x1fheading" (frontend.PREFIX).  Without
 // an ID (a diary line: holidays, %%(...) entries) it's shown the same, not tappable.
 // A habit's consistency graph goes under the title, as org draws it, each day
 // in the page theme's colors (style.css): the Emacs theme's, which the line
@@ -582,7 +582,7 @@ function drawTabs(list) {
   fadeTabs();
 }
 
-// The tabs with a count ([web] counts, or a saved tab's): how many tasks
+// The tabs with a count (counts, or a saved tab's): how many tasks
 // each lists, read after each draw and every couple of minutes while shown;
 // their sum is the app's badge where the platform has one (an iPhone's
 // home-screen app, desktop browsers).

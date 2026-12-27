@@ -13,7 +13,7 @@ let revealCursor = null, revealFrom = null, revealPreview = false;
 let previewing = null;  // the row a preview is on its way to: markCurrent puts the bar there
 
 // The keys: the server's table (keymap.py, /api/views' keymap), each action's
-// sequences, org agenda's keys unless [web.keys] or a preset says otherwise.
+// sequences, org agenda's keys unless [keys] or a preset says otherwise.
 // Dispatch, hints and ? all read it, so a key rebound follows everywhere.
 let keyTable = null;
 const keyActions = new Map();  // name → {name, group, what, keys, org}
@@ -310,7 +310,7 @@ async function act(verb) {
 }
 
 // ?: every action and its keys, by group, then the keys that are always
-// so.  An action rebound (the preset, [web.keys]) is marked; one with no
+// so.  An action rebound (the preset, [keys]) is marked; one with no
 // key shows –, so what there is to bind is in the list too.
 function showKeys() {
   const acts = keyTable?.actions ?? [], groups = [...new Set(acts.map(a => a.group))];
@@ -329,7 +329,7 @@ function showKeys() {
       acts.filter(a => a.group === g && !tabActs.includes(a)).map(one).join("")}${g === tabActs[0]?.group ? tabRow : ""}`).join("")}
     <div class="keys-group">Always</div>
     ${(keyTable?.fixed ?? []).map(([k, what]) => row(k, what, false)).join("")}</dl>
-    <div class="hint">· not org's key: the preset's or yours. Keys are set in config.toml's [web.keys], as Emacs writes them:
+    <div class="hint">· not org's key: the preset's or yours. Keys are set in config.toml's [keys], as Emacs writes them:
       <kbd>kill = "d d"</kbd>, <kbd>preset = "evil"</kbd>.</div>
     <div class="sheet-buttons"><button data-a="cancel" autofocus>Close</button></div>`, () => {});
   sheet.querySelector(".sheet-body").scrollTop = 0;  // from the top: focusing Close scrolled it to the end
