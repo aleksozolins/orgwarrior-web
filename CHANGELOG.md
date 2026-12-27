@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 (2026-12-26)
+
+- **States are pills**: TODO, NEXT and the rest each sit in a pill of their
+  own color, in lists, on a task's page and in its history, so they stand
+  apart from the title at a glance. `[colors]` still decides the color.
+- **Task IDs can be hidden**: ⚙ → Task IDs in the list, kept per device. A
+  task's own page still shows its ID. (A touch screen's list never showed
+  them.)
+
 ## 0.5.1 (2026-10-28)
 
 Needs orgwarrior 0.5.2.

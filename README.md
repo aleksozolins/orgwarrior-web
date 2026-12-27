@@ -162,8 +162,8 @@ commands update together.
   [Keys of your own](#keys-of-your-own) explains how to change them.
 - **Preferences** (⚙) are kept per device. The default theme is Modus
   Operandi or Vivendi Tinted, following the device's light or dark mode.
-  Gruvbox, Solarized, Dracula and Nord are there too, and key hints can
-  show while typing, always or never. Notifications are set up there as
+  Gruvbox, Solarized, Dracula and Nord are there too. The list can hide
+  its task IDs, and key hints can show while typing, always or never. Notifications are set up there as
   well ([Counts and notifications](#counts-and-notifications)).
 
 ## Configuration

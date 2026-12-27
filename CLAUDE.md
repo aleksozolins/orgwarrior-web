@@ -46,10 +46,11 @@ file, never committed, holds the maintainer's deployment and to-do.
   file's name); a line above only for a label that says something (`In 2
   d.`, `Sched. 3x`, `Deadline`), not the bare `Scheduled` (org's default
   leader: a day's view is nearly all of them; a customized one shows).
-  Keywords, priorities and dates stay as text: the state is what's
-  scanned for, and color alone says nothing to a colorblind reader. On
-  touch, rows show no IDs (the keys' and the CLI's); a task's page always
-  does. Not chosen: a preference between this and org's two-line rows
+  The state is a pill (`.kw`), its word inside in its own color: it's what's
+  scanned for, and color alone says nothing to a colorblind reader.
+  Priorities and dates stay as text. On touch, rows show no IDs (the keys'
+  and the CLI's), elsewhere Preferences can hide them (`body[data-ids]`); a
+  task's page always shows its own. Not chosen: a preference between this and org's two-line rows
   (one layout, as everywhere here). An event without a time (the engine's
   `all_day`) goes first in its day, "all day" for its time, as a calendar
   has it (`allDayFirst`); org puts everything untimed after the grid, and

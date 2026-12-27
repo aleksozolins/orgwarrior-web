@@ -168,5 +168,5 @@ and `[[` `]]` (between blocks).
 | `box` | `/` | `/`, `:` | go to the box, for a view, a search or any orgwarrior command |
 | `command` | `x` | `B` | run a command on this task or the marked ones (done, sched mon…) |
 | `help` | `?` | `?` | show this list |
-| `preferences` | `P` | `P` | open preferences (theme, light or dark, key hints) |
+| `preferences` | `P` | `P` | open preferences (theme, light or dark, task IDs, key hints) |
 <!-- /keys -->

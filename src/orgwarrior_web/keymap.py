@@ -102,7 +102,7 @@ ACTIONS = [
     _a("box", "The page", ["/"], "go to the box, for a view, a search or any orgwarrior command"),
     _a("command", "The page", ["x"], "run a command on this task or the marked ones (done, sched mon…)"),
     _a("help", "The page", ["?"], "show this list"),
-    _a("preferences", "The page", ["P"], "open preferences (theme, light or dark, key hints)"),
+    _a("preferences", "The page", ["P"], "open preferences (theme, light or dark, task IDs, key hints)"),
 ]
 BY_NAME = {a.name: a for a in ACTIONS}
 

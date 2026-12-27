@@ -249,6 +249,7 @@ pre.help { font: 13px/1.45 ui-monospace, "JetBrains Mono", monospace; white-spac
 /* On touch, rows have no IDs: they're for the keys and the CLI (a task's
    page still shows its own). */
 @media (hover: none) and (pointer: coarse) { .task .id { display: none; } }
+body[data-ids="hide"] .task .id { display: none; }
 .title { margin-top: 2px; }
 .habit { margin-top: 4px; font: 13px/1.3 ui-monospace, "JetBrains Mono", monospace; white-space: pre; }
 /* Its days in the theme's own colors, as org-habit's states: clear blue, ready
@@ -266,7 +267,12 @@ pre.help { font: 13px/1.45 ui-monospace, "JetBrains Mono", monospace; white-spac
 .habit [data-habit=habit-ready-future] { --day: color-mix(in oklab, var(--c2) var(--habit-future), var(--bg)); }
 .habit [data-habit=habit-alert-future] { --day: color-mix(in oklab, var(--c3) var(--habit-future), var(--bg)); }
 .habit [data-habit=habit-overdue-future] { --day: color-mix(in oklab, var(--c1) var(--habit-future), var(--bg)); }
-.kw { font-weight: 700; margin-right: 6px; }
+/* The state, a pill in its own color ([colors]' or the role's): its word is
+   still what says it. */
+.kw {
+  display: inline-block; font-size: 12px; font-weight: 700; line-height: 1.4; padding: 1px 8px; margin-right: 4px;
+  border-radius: 999px; background: color-mix(in oklab, currentColor 13%, transparent); vertical-align: 1px;
+}
 .tag {
   display: inline-block; font-size: 12px; padding: 1px 7px; margin: 2px 0 0 4px;
   border-radius: 999px; background: var(--chip); color: var(--muted); vertical-align: 1px;
@@ -278,7 +284,7 @@ pre.help { font: 13px/1.45 ui-monospace, "JetBrains Mono", monospace; white-spac
 .detail .where a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 .detail .where .from, .detail .where .read-only, .detail .where .category { margin-left: 8px; padding: 0 7px; border-radius: 999px; background: var(--chip); color: var(--c5); }
 .detail .where .read-only, .detail .where .category { color: var(--muted); }
-.title-row .kw { font-weight: 700; }
+.title-row .kw { font-size: 14px; padding: 2px 10px; }
 .detail pre {
   margin: 0; white-space: pre-wrap; overflow-wrap: anywhere;
   font: 14px/1.45 ui-monospace, "JetBrains Mono", monospace;
@@ -355,7 +361,6 @@ pre.help { font: 13px/1.45 ui-monospace, "JetBrains Mono", monospace; white-spac
 .note.quiet { padding: 6px 0; }
 .note .when .what, .note .when .from { color: var(--fg); }
 .note .when .from { color: var(--muted); }
-.note .when .kw { font-size: 13px; }
 .note .text { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 2px; }
 details.older > summary { color: var(--accent); cursor: pointer; padding: 8px 0 0; font-size: 14px; }
 .note-edit { padding: 8px 0 4px; }

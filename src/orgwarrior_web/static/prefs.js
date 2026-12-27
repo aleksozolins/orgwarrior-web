@@ -1,6 +1,6 @@
 "use strict";
 
-// Preferences, kept per device: the theme and the key hints, in a drawer.
+// Preferences, kept per device: the theme, IDs and the key hints, in a drawer.
 
 // Preferences: a drawer like the others (the ⚙, or P), so the keys work in it
 // as anywhere; the page behind not dimmed, to see a theme as it's picked.
@@ -157,6 +157,20 @@ async function notifySheet() {
   }
 }
 notifyBox.querySelector("[data-a=notify]").addEventListener("click", notifySheet);
+// IDs on the rows, for the keys and the CLI: per device (on touch style.css
+// never shows them).  On <body>, so a list already drawn follows.
+function applyIds(mode) {
+  document.body.dataset.ids = mode;
+  for (const b of document.querySelectorAll("#ids [data-ids]"))
+    b.setAttribute("aria-checked", String(b.dataset.ids === mode));
+}
+try { applyIds(localStorage.getItem("orgwarrior-ids") || "show"); } catch (e) { applyIds("show"); }
+document.getElementById("ids").addEventListener("click", e => {
+  const b = e.target.closest("[data-ids]");
+  if (!b) return;
+  applyIds(b.dataset.ids);
+  try { localStorage.setItem("orgwarrior-ids", b.dataset.ids); } catch (e) {}
+});
 // Key hints beside the controls: while the keys are in use (body.keyboard),
 // always, or never; per device.
 function applyHints(mode) {
