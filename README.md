@@ -34,17 +34,19 @@ does all the org work.
 ## How it fits
 
 Org is the task manager. orgwarrior-web is a friendlier way in, alongside
-[orgwarrior](https://github.com/aleksozolins/orgwarrior)'s command line and
+[orgwarrior](https://github.com/aleksozolins/orgwarrior)'s command line,
+[orgwarrior-tui](https://github.com/aleksozolins/orgwarrior-tui)
+in a terminal and
 [orgwarrior-mcp](https://github.com/aleksozolins/orgwarrior-mcp) for
 Claude:
 
 ```
-  orgwarrior          orgwarrior-web         orgwarrior-mcp
-  (a terminal)        (a browser)            (Claude, any MCP client)
-          \                 |                 /
-       orgwarrior.el, loaded into your running Emacs
-                            |
-             Org mode  ──▶  your .org files
+  orgwarrior      orgwarrior-tui      orgwarrior-web      orgwarrior-mcp
+  (commands)      (full screen)       (a browser)         (Claude, any MCP client)
+          \              |                  |                /
+           orgwarrior.el, loaded into your running Emacs
+                              |
+               Org mode  ──▶  your .org files
 ```
 
 The server never reads or writes your org files itself. It asks Emacs for
@@ -66,7 +68,7 @@ yay -S orgwarrior-web                      # Arch, with any AUR helper
 pipx install orgwarrior-web                # Python 3.11+, or: uv tool install orgwarrior-web
 ```
 
-With pipx or uv, install just one of the three packages. If you already
+With pipx or uv, install just one of the packages. If you already
 installed orgwarrior on its own, uninstall it first (`uv tool uninstall
 orgwarrior`, or `pipx uninstall orgwarrior`), since this one brings its own
 copy. If you'll want Claude
